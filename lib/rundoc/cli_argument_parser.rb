@@ -57,6 +57,7 @@ module Rundoc
 
     private def parser
       @parser ||= OptionParser.new do |opts|
+        opts.version = Rundoc::VERSION
         opts.banner = <<~EOF
           Usage: $ rundoc [options] <path/to/RUNDOC.md>
 
