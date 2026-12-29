@@ -143,7 +143,17 @@ module Rundoc
   def sanitize!(doc)
     return doc if @sensitive.nil?
     @sensitive.each do |sensitive, replace|
-      doc.gsub!(sensitive.to_s, replace)
+      sensitive = sensitive.to_s
+
+      # Command output such as `heroku auth:whoami` carries a trailing newline.
+      # Matching it would delete the newline that follows the sensitive text,
+      # which can glue a closing markdown fence onto the preceding line.
+      if sensitive.end_with?("\n") && !replace.to_s.end_with?("\n")
+        sensitive = sensitive.sub(/(\r?\n)+\z/, "")
+      end
+      next if sensitive.empty?
+
+      doc.gsub!(sensitive, replace)
     end
     doc
   end
